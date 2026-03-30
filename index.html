@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEN Digital Repairing Lab | Cyber-Noir Luxury</title>
+    
+    <!-- Fonts: Syne (Headers) & Inter (Body) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#050505',
+                        zenred: '#E31E24',
+                    },
+                    fontFamily: {
+                        syne: ['Syne', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React, ReactDOM, Babel & Framer Motion (via CDNs) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.12.16/dist/framer-motion.js"></script>
+
+    <style>
+        /* Base Cyber-Noir Styling */
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor for custom red ring */
+        }
+        
+        a, button { cursor: none; } /* Ensure links also hide default cursor */
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #E31E24; }
+
+        /* Metallic Text Effect */
+        .text-metallic {
+            background: linear-gradient(to right, #a8a8a8 0%, #ffffff 50%, #7d7d7d 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Laser Scanning Animation */
+        .laser-scan-container { position: relative; overflow: hidden; }
+        .laser-line {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: #E31E24;
+            box-shadow: 0 0 15px 2px rgba(227, 30, 36, 0.8);
+            opacity: 0;
+            transform: translateY(-10px);
+            z-index: 20;
+            transition: opacity 0.3s;
+        }
+        .group:hover .laser-line {
+            opacity: 1;
+            animation: scan 2s linear infinite;
+        }
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(300px); } /* Adjust based on card height */
+        }
+
+        /* Rotating Badge */
+        .rotating-badge { animation: rotateText 10s linear infinite; }
+        @keyframes rotateText { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { motion, useScroll, useTransform } = window.Motion;
+
+        // --- CUSTOM CURSOR COMPONENT ---
+        const CustomCursor = () => {
+            const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+            const [isHovering, setIsHovering] = useState(false);
+
+            useEffect(() => {
+                const updateMousePosition = (e) => {
+                    setMousePosition({ x: e.clientX, y: e.clientY });
+                };
+                
+                const handleMouseOver = (e) => {
+                    if(e.target.tagName.toLowerCase() === 'a' || e.target.tagName.toLowerCase() === 'button') {
+                        setIsHovering(true);
+                    } else {
+                        setIsHovering(false);
+                    }
+                };
+
+                window.addEventListener("mousemove", updateMousePosition);
+                window.addEventListener("mouseover", handleMouseOver);
+                return () => {
+                    window.removeEventListener("mousemove", updateMousePosition);
+                    window.removeEventListener("mouseover", handleMouseOver);
+                };
+            }, []);
+
+            return (
+                <motion.div
+                    className="fixed top-0 left-0 w-8 h-8 rounded-full border-2 border-zenred pointer-events-none z-[9999] flex justify-center items-center"
+                    animate={{ 
+                        x: mousePosition.x - 16, 
+                        y: mousePosition.y - 16,
+                        scale: isHovering ? 1.5 : 1,
+                        backgroundColor: isHovering ? 'rgba(227, 30, 36, 0.1)' : 'transparent'
+                    }}
+                    transition={{ type: "tween", ease: "backOut", duration: 0.1 }}
+                >
+                    <div className="w-1 h-1 bg-zenred rounded-full"></div>
+                </motion.div>
+            );
+        };
+
+        // --- HERO SECTION ---
+        const Hero = () => {
+            return (
+                <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
+                    {/* Dark Parallax Background */}
+                    <motion.div 
+                        className="absolute inset-0 z-0 bg-[url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-30"
+                        initial={{ scale: 1.1 }}
+                        animate={{ scale: 1 }}
+                        transition={{ duration: 2, ease: "easeOut" }}
+                    />
+                    <div className="absolute inset-0 z-10 bg-gradient-to-b from-transparent to-obsidian"></div>
+
+                    <div className="relative z-20 text-center px-4 max-w-5xl flex flex-col items-center">
+                        <motion.h1 
+                            className="font-syne text-5xl md:text-7xl lg:text-8xl font-bold tracking-widest text-metallic mb-6"
+                            initial={{ opacity: 0, y: 50 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 1, delay: 0.2 }}
+                        >
+                            PRECISION.<br/>PERFECTION.<br/><span className="text-zenred drop-shadow-[0_0_20px_rgba(227,30,36,0.5)]">ZEN.</span>
+                        </motion.h1>
+
+                        <motion.p 
+                            className="font-inter text-gray-400 text-lg md:text-xl tracking-wider mb-12 max-w-2xl leading-relaxed"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 1, delay: 0.6 }}
+                        >
+                            The sanctuary for elite technology restoration in Gujrat. <br className="hidden md:block" />Mastered by Hafiz Waleed.
+                        </motion.p>
+
+                        <motion.button 
+                            className="glass font-syne text-white tracking-[0.2em] px-10 py-4 uppercase text-sm font-bold transition-all duration-300 hover:border-zenred hover:shadow-[0_0_30px_rgba(227,30,36,0.3)] hover:bg-zenred/10"
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.9 }}
+                            onClick={() => window.open('https://wa.me/923328375831', '_blank')}
+                        >
+                            [ INITIATE RESTORATION ]
+                        </motion.button>
+
+                        <motion.a 
+                            href="https://wa.me/923328375831" 
+                            target="_blank"
+                            className="mt-8 font-inter font-bold text-2xl tracking-widest text-[#FDF2E9] drop-shadow-[0_0_15px_rgba(212,175,55,0.7)] hover:text-white transition-colors"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 1, delay: 1.2 }}
+                        >
+                            <i className="fa-brands fa-whatsapp mr-2 text-zenred"></i>0332-8375831
+                        </motion.a>
+                    </div>
+                </section>
+            );
+        };
+
+        // --- ARTISAN SECTION ---
+        const Artisan = () => {
+            return (
+                <section className="py-32 px-6 md:px-12 max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+                    <motion.div 
+                        className="w-full md:w-1/2 relative group"
+                        initial={{ opacity: 0, x: -50 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, margin: "-100px" }}
+                        transition={{ duration: 0.8 }}
+                    >
+                        {/* Cinematic Portrait Placeholder */}
+                        <div className="relative overflow-hidden rounded-sm glass p-2">
+                            <img src="https://images.unsplash.com/photo-1605164598458-f5e53303c73f?q=80&w=1000&auto=format&fit=crop" alt="Hafiz Waleed Micro-soldering" className="w-full h-auto filter grayscale contrast-125 group-hover:grayscale-0 transition-all duration-700" />
+                            <div className="absolute inset-0 bg-zenred mix-blend-overlay opacity-20 group-hover:opacity-0 transition-opacity duration-700"></div>
+                        </div>
+                    </motion.div>
+
+                    <motion.div 
+                        className="w-full md:w-1/2 flex flex-col justify-center"
+                        initial={{ opacity: 0, x: 50 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, margin: "-100px" }}
+                        transition={{ duration: 0.8, delay: 0.2 }}
+                    >
+                        <h4 className="text-zenred font-inter tracking-[0.3em] text-sm mb-4 uppercase">The Master Artisan</h4>
+                        <h2 className="font-syne text-4xl md:text-5xl font-bold mb-6 text-white leading-tight">Beyond Repair:<br/>A Pursuit of Digital Immortality.</h2>
+                        <p className="font-inter text-gray-400 text-lg leading-relaxed mb-6">
+                            Hafiz Waleed doesn't just fix devices; he restores their soul. Utilizing surgical-grade microsurgery and unparalleled logic-board expertise, dead technology is resurrected to absolute perfection.
+                        </p>
+                        <p className="font-inter text-gray-500 text-md leading-relaxed border-l-2 border-zenred pl-4 italic">
+                            "Every circuit tells a story. We rewrite the endings."
+                        </p>
+                    </motion.div>
+                </section>
+            );
+        };
+
+        // --- GALLERY OF MIRACLES ---
+        const Gallery = () => {
+            const services = [
+                { title: "Advanced Logic Board Microsurgery", img: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?q=80&w=800&auto=format&fit=crop" },
+                { title: "Elite Smartphone Restoration", img: "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?q=80&w=800&auto=format&fit=crop" },
+                { title: "Critical Data Resurrection", img: "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?q=80&w=800&auto=format&fit=crop" }
+            ];
+
+            return (
+                <section className="py-32 px-6 md:px-12 bg-[#0a0a0a]">
+                    <div className="max-w-7xl mx-auto">
+                        <motion.div 
+                            className="text-center mb-20"
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                        >
+                            <h2 className="font-syne text-4xl md:text-5xl font-bold text-white mb-4">Gallery of Miracles</h2>
+                            <p className="font-inter text-gray-500 tracking-[0.2em] uppercase text-sm">Surgical Grade Interventions</p>
+                        </motion.div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            {services.map((svc, index) => (
+                                <motion.div 
+                                    key={index}
+                                    className="laser-scan-container group glass rounded-md overflow-hidden h-[400px] relative cursor-pointer"
+                                    initial={{ opacity: 0, y: 50 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.5, delay: index * 0.2 }}
+                                >
+                                    <div className="laser-line"></div>
+                                    <div className="absolute inset-0 bg-black z-10 opacity-60 group-hover:opacity-30 transition-opacity duration-500"></div>
+                                    <img src={svc.img} alt={svc.title} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-1000" />
+                                    <div className="absolute bottom-0 left-0 p-8 z-20 w-full bg-gradient-to-t from-obsidian to-transparent">
+                                        <h3 className="font-syne text-xl font-bold text-white tracking-wide">{svc.title}</h3>
+                                        <p className="font-inter text-zenred text-sm mt-2 opacity-0 group-hover:opacity-100 transition-opacity transform translate-y-4 group-hover:translate-y-0 duration-300">Explore Intervention <i className="fa-solid fa-arrow-right ml-1"></i></p>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // --- FORTRESS OF TECH (Location) ---
+        const Location = () => {
+            return (
+                <section className="py-32 px-6 md:px-12 max-w-5xl mx-auto text-center">
+                    <motion.h2 
+                        className="font-syne text-4xl font-bold mb-16 text-metallic"
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: 1 }}
+                        viewport={{ once: true }}
+                    >
+                        The Fortress of Tech
+                    </motion.h2>
+
+                    <motion.div 
+                        className="glass p-12 relative overflow-hidden flex flex-col items-center border-t-2 border-zenred/50"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.6 }}
+                    >
+                        {/* Grid background effect */}
+                        <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'linear-gradient(#333 1px, transparent 1px), linear-gradient(90deg, #333 1px, transparent 1px)', backgroundSize: '40px 40px'}}></div>
+                        
+                        <i className="fa-solid fa-location-crosshairs text-4xl text-zenred mb-6 drop-shadow-[0_0_10px_rgba(227,30,36,0.8)]"></i>
+                        <h3 className="font-syne text-2xl font-bold text-white mb-4 tracking-wider">Technological Landmark of Gujrat</h3>
+                        <p className="font-inter text-gray-300 text-lg max-w-xl leading-relaxed">
+                            Shop No. 57, Zaib Super Market<br/>
+                            Opp. PSO Petrol Pump, Gulzar-e-Madina Road<br/>
+                            Gujrat, Pakistan.
+                        </p>
+                        
+                        <a href="https://maps.google.com" target="_blank" className="mt-8 border border-white/20 px-8 py-3 font-syne uppercase tracking-widest text-sm hover:bg-white hover:text-black transition-colors z-10 relative">
+                            Locate on Radar
+                        </a>
+                    </motion.div>
+                </section>
+            );
+        };
+
+        // --- FOOTER ---
+        const Footer = () => {
+            return (
+                <footer className="relative bg-obsidian border-t border-white/10 pt-24 pb-12 overflow-hidden flex flex-col items-center justify-center">
+                    {/* Rotating 3D Seal */}
+                    <div className="absolute top-10 right-10 md:right-32 w-32 h-32 opacity-20 pointer-events-none flex items-center justify-center">
+                        <svg className="rotating-badge w-full h-full" viewBox="0 0 100 100">
+                            <path id="circlePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="transparent" />
+                            <text fill="#E31E24" className="font-syne font-bold uppercase tracking-widest" style={{fontSize: '11.5px'}}>
+                                <textPath href="#circlePath">
+                                    ZEN SIGNATURE 180-DAY GLOBAL WARRANTY • 
+                                </textPath>
+                            </text>
+                            <circle cx="50" cy="50" r="5" fill="#E31E24" />
+                        </svg>
+                    </div>
+
+                    <p className="font-inter text-zenred tracking-[0.3em] uppercase text-sm mb-4">Direct Comm Link</p>
+                    <a href="https://wa.me/923328375831" className="font-syne text-5xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-600 hover:from-zenred hover:to-red-900 transition-all duration-500 mb-12 drop-shadow-[0_10px_30px_rgba(255,255,255,0.05)]">
+                        0332-8375831
+                    </a>
+
+                    <div className="flex gap-8 mb-12">
+                        <a href="#" className="text-gray-500 hover:text-white transition-colors text-xl"><i className="fa-brands fa-instagram"></i></a>
+                        <a href="#" className="text-gray-500 hover:text-white transition-colors text-xl"><i className="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" className="text-gray-500 hover:text-white transition-colors text-xl"><i className="fa-brands fa-x-twitter"></i></a>
+                    </div>
+
+                    <p className="font-inter text-gray-700 text-xs tracking-widest uppercase">
+                        &copy; 2025 ZEN Digital Repairing Lab. All systems operational.
+                    </p>
+                </footer>
+            );
+        };
+
+        // --- MAIN APP COMPONENT ---
+        const App = () => {
+            return (
+                <div className="bg-obsidian min-h-screen font-inter">
+                    <CustomCursor />
+                    <Hero />
+                    <Artisan />
+                    <Gallery />
+                    <Location />
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
